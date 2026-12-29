@@ -191,3 +191,50 @@ class Maps:
             noise = np.std(trace[10:60], ddof=1)
     
             return signal / noise
+        
+    def half_width(self, trace, startPt, numPt):
+        '''
+        Compute the half-width of a single trace.
+        '''
+        
+        half_1 = self.Half_Amp_Latency_3(trace, startPt, numPt)
+        MaxAmp = np.argmax(trace[startPt:(startPt+numPt)]) + startPt
+        
+        for i, point in enumerate(trace[MaxAmp:(startPt+numPt)]):
+            if point == trace[MaxAmp] / 2:
+                half_2 = MaxAmp + i
+                half_2 = half_2 / 2
+                break
+            elif point < trace[MaxAmp] / 2:
+                half_2 = MaxAmp + i - 1 + (trace[MaxAmp ]/2 - trace[MaxAmp+i-1]) / (trace[MaxAmp+i] - trace[MaxAmp+i-1])
+                half_2 = half_2 / 2
+                break
+            elif point > trace[MaxAmp] / 2 and i == startPt + numPt - MaxAmp - 1:
+                half_2 = MaxAmp + i
+                half_2 = half_2 / 2
+                break
+            
+        half_width = half_2 - half_1
+        return half_width, half_1, half_2
+    
+    def half_rise_time(self, trace, startPt, numPt):
+        '''
+        Compute the half-rising time of a single trace.
+        '''
+        
+        half = self.Half_Amp_Latency_3(Trace=trace, startPt=startPt, numPt=numPt)
+        Max = self.Max_Amp_Latency(Trace=trace, startPt=startPt, numPt=numPt)
+        
+        half_rise_time = Max - half
+        return half_rise_time
+    
+    def half_decay_time(self, trace, startPt, numPt):
+        '''
+        Compute the half-dacay time of a single trace.
+        '''
+        
+        width = self.half_width(trace=trace, startPt=startPt, numPt=numPt)
+        half_rise = self.half_rise_time(trace=trace, startPt=startPt, numPt=numPt)
+        
+        half_decay_time = width - half_rise
+        return half_decay_time
